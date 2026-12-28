@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Base URL for the Laravel API. Override at build/run time:
 ///   flutter run --dart-define=API_BASE_URL=https://your-domain.com
-/// Android emulator default targets the host machine; physical devices need
-/// the machine's LAN IP (e.g. http://192.168.1.10:8000).
+/// The default targets this dev machine's LAN IP so physical devices on the
+/// same Wi-Fi can reach `php artisan serve --host=0.0.0.0`. For the Android
+/// emulator use: flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 const String kApiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:8899',
+  defaultValue: 'http://192.168.118.126:8000',
 );
 
 final dioProvider = Provider<Dio>((ref) {
