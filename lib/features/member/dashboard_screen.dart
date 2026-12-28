@@ -45,7 +45,7 @@ class MemberDashboardScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
-          color: AppColors.brand,
+          color: context.accentColor,
           onRefresh: () async => ref.invalidate(memberDashboardProvider),
           child: CustomScrollView(
             slivers: [
@@ -300,7 +300,7 @@ class _BalanceCarouselState extends State<_BalanceCarousel> {
               height: 6,
               decoration: BoxDecoration(
                 color: _page == i
-                    ? AppColors.brand
+                    ? (isDark ? AppColors.brandLight : AppColors.brand)
                     : (isDark ? AppColors.darkBorder : AppColors.border),
                 borderRadius: BorderRadius.circular(3),
               ),
@@ -528,7 +528,9 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
                         onSelected: (_) => setState(() => _accountId = a.id),
                         selectedColor: AppColors.brand.withValues(alpha: 0.12),
                         labelStyle: TextStyle(
-                          color: selected ? AppColors.brand : null,
+                          color: selected
+                              ? (isDark ? AppColors.brandLight : AppColors.brand)
+                              : null,
                           fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                         ),
                       );

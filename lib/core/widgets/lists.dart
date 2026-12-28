@@ -136,7 +136,9 @@ class EmptyState extends StatelessWidget {
                 color: AppColors.brand.withValues(alpha: isDark ? 0.15 : 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 40, color: AppColors.brand),
+              child: Icon(icon,
+                  size: 40,
+                  color: isDark ? AppColors.brandLight : AppColors.brand),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(

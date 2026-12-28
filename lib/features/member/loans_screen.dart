@@ -57,7 +57,7 @@ class LoansScreen extends ConsumerWidget {
             );
           }
           return RefreshIndicator(
-            color: AppColors.brand,
+            color: context.accentColor,
             onRefresh: () async => ref.invalidate(loansProvider),
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(
@@ -135,7 +135,8 @@ class _LoanCard extends StatelessWidget {
                   value: (loan.progressPercent / 100).clamp(0, 1),
                   minHeight: 6,
                   backgroundColor: AppColors.brand.withValues(alpha: 0.12),
-                  valueColor: const AlwaysStoppedAnimation(AppColors.brand),
+                  valueColor: AlwaysStoppedAnimation(
+                      isDark ? AppColors.brandLight : AppColors.brand),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -353,7 +354,9 @@ class _ApplyLoanSheetState extends ConsumerState<_ApplyLoanSheet> {
               : (isDark ? AppColors.darkSurface : AppColors.brandSurface),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppColors.brand : Colors.transparent,
+            color: selected
+                ? (isDark ? AppColors.brandLight : AppColors.brand)
+                : Colors.transparent,
             width: 1.5,
           ),
         ),
@@ -362,7 +365,7 @@ class _ApplyLoanSheetState extends ConsumerState<_ApplyLoanSheet> {
             Icon(
               Icons.account_balance_outlined,
               color: selected
-                  ? AppColors.brand
+                  ? (isDark ? AppColors.brandLight : AppColors.brand)
                   : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -390,7 +393,7 @@ class _ApplyLoanSheetState extends ConsumerState<_ApplyLoanSheet> {
             Icon(
               selected ? Icons.radio_button_checked : Icons.radio_button_off,
               color: selected
-                  ? AppColors.brand
+                  ? (isDark ? AppColors.brandLight : AppColors.brand)
                   : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
               size: 20,
             ),

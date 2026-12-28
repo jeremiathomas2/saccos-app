@@ -251,7 +251,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             style: TextStyle(
               fontWeight: FontWeight.w600,
               color: selected
-                  ? AppColors.brand
+                  ? (isDark ? AppColors.brandLight : AppColors.brand)
                   : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
             ),
           ),

@@ -94,12 +94,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                           selectedColor: AppColors.brand.withValues(alpha: 0.12),
                           labelStyle: TextStyle(
                             fontSize: 13,
-                            color: selected ? AppColors.brand : null,
+                            color: selected
+                                ? (isDark ? AppColors.brandLight : AppColors.brand)
+                                : null,
                             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                           ),
                           side: BorderSide(
                             color: selected
-                                ? AppColors.brand
+                                ? (isDark ? AppColors.brandLight : AppColors.brand)
                                 : (isDark ? AppColors.darkBorder : AppColors.border),
                           ),
                         ),
@@ -138,7 +140,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   );
                 }
                 return RefreshIndicator(
-                  color: AppColors.brand,
+                  color: context.accentColor,
                   onRefresh: () async => ref.invalidate(transactionsProvider(_filter)),
                   child: ListView.builder(
                     padding: const EdgeInsets.fromLTRB(

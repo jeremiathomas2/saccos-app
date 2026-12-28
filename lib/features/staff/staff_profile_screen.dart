@@ -83,9 +83,9 @@ class StaffProfileScreen extends ConsumerWidget {
             ),
             child: Column(
               children: [
-                _tile(Icons.alternate_email_rounded, 'Username', user?.username),
-                _tile(Icons.email_outlined, 'Email', user?.email),
-                _tile(Icons.phone_outlined, 'Phone', user?.phone),
+                _tile(context, Icons.alternate_email_rounded, 'Username', user?.username),
+                _tile(context, Icons.email_outlined, 'Email', user?.email),
+                _tile(context, Icons.phone_outlined, 'Phone', user?.phone),
               ],
             ),
           ),
@@ -108,11 +108,11 @@ class StaffProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _tile(IconData icon, String label, String? value) {
+  Widget _tile(BuildContext context, IconData icon, String label, String? value) {
     if (value == null || value.isEmpty) return const SizedBox.shrink();
     return ListTile(
       dense: true,
-      leading: Icon(icon, color: AppColors.brand, size: 20),
+      leading: Icon(icon, color: context.accentColor, size: 20),
       title: Text(label, style: const TextStyle(fontSize: 13)),
       subtitle: Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
     );

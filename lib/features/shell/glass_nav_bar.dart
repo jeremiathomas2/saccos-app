@@ -124,7 +124,7 @@ class _GlassNavItemView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeColor = AppColors.brand;
+    final activeColor = isDark ? AppColors.brandLight : AppColors.brand;
     final inactiveColor =
         isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
 

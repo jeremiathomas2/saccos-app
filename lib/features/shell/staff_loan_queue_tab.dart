@@ -45,7 +45,7 @@ class StaffLoanQueueTab extends ConsumerWidget {
             );
           }
           return RefreshIndicator(
-            color: AppColors.brand,
+            color: context.accentColor,
             onRefresh: () async => ref.invalidate(staffLoansProvider),
             child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(

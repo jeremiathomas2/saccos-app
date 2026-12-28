@@ -210,7 +210,7 @@ class SupportScreen extends ConsumerWidget {
             color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
           ),
         ),
-        iconColor: AppColors.brand,
+        iconColor: isDark ? AppColors.brandLight : AppColors.brand,
         collapsedIconColor:
             isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
         children: [

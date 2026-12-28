@@ -41,7 +41,7 @@ class StaffRequestsScreen extends ConsumerWidget {
             );
           }
           return RefreshIndicator(
-            color: AppColors.brand,
+            color: context.accentColor,
             onRefresh: () async => ref.invalidate(pendingRequestsProvider),
             child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(
@@ -68,7 +68,9 @@ class StaffRequestsScreen extends ConsumerWidget {
                             isDeposit
                                 ? Icons.south_east_rounded
                                 : Icons.account_balance_outlined,
-                            color: isDeposit ? AppColors.success : AppColors.brand,
+                            color: isDeposit
+                                ? AppColors.success
+                                : (isDark ? AppColors.brandLight : AppColors.brand),
                             size: 20,
                           ),
                           const SizedBox(width: AppSpacing.sm),

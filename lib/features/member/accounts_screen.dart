@@ -42,9 +42,9 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen>
         title: const Text('My accounts'),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: AppColors.brand,
+          labelColor: isDark ? AppColors.brandLight : AppColors.brand,
           unselectedLabelColor: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-          indicatorColor: AppColors.brand,
+          indicatorColor: isDark ? AppColors.brandLight : AppColors.brand,
           tabs: const [Tab(text: 'Savings'), Tab(text: 'Shares')],
         ),
       ),
@@ -99,7 +99,7 @@ class _AccountList extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return RefreshIndicator(
-      color: AppColors.brand,
+      color: context.accentColor,
       onRefresh: () async {},
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(
@@ -179,7 +179,9 @@ class _AccountList extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: AppColors.brand),
+          Icon(icon,
+              size: 13,
+              color: isDark ? AppColors.brandLight : AppColors.brand),
           const SizedBox(width: 4),
           Text(
             label,

@@ -242,7 +242,7 @@ class StaffDashboardScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
-          color: AppColors.brand,
+          color: context.accentColor,
           onRefresh: () async => ref.invalidate(staffDashboardProvider),
           child: CustomScrollView(
             slivers: [
@@ -324,16 +324,21 @@ class StaffDashboardScreen extends ConsumerWidget {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.dashboard_customize_outlined,
-                                    size: 16, color: AppColors.brand),
+                                Icon(Icons.dashboard_customize_outlined,
+                                    size: 16,
+                                    color: isDark
+                                        ? AppColors.brandLight
+                                        : AppColors.brand),
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Text(
                                     focus.banner!,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w500,
-                                      color: AppColors.brand,
+                                      color: isDark
+                                          ? AppColors.brandLight
+                                          : AppColors.brand,
                                     ),
                                   ),
                                 ),
@@ -459,6 +464,8 @@ class StaffDashboardScreen extends ConsumerWidget {
 
   Widget _kpiTile(BuildContext context, String key, dynamic value, bool isDark) {
     final meta = _kpiMeta[key] ?? ('', Icons.circle_outlined, AppColors.brand);
+    final accent =
+        meta.$3 == AppColors.brand && isDark ? AppColors.brandLight : meta.$3;
     final isMoney = key.contains('total') ||
         key.contains('outstanding') ||
         key == 'received_today';
@@ -467,7 +474,7 @@ class StaffDashboardScreen extends ConsumerWidget {
         : isMoney
             ? formatMoney(value as num, compact: true)
             : '$value';
-    return _kpi(context, meta.$1, display, meta.$2, meta.$3);
+    return _kpi(context, meta.$1, display, meta.$2, accent);
   }
 
   Widget _kpi(BuildContext context, String label, String value, IconData icon, Color color) {

@@ -84,10 +84,10 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap: () => context.push('/activate'),
-                    child: const Text(
+                    child: Text(
                       'Activate account',
                       style: TextStyle(
-                        color: AppColors.brand,
+                        color: isDark ? AppColors.brandLight : AppColors.brand,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

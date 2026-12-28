@@ -45,7 +45,7 @@ class NotificationsScreen extends ConsumerWidget {
             );
           }
           return RefreshIndicator(
-            color: AppColors.brand,
+            color: context.accentColor,
             onRefresh: () async => ref.invalidate(notificationsProvider),
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(
@@ -63,7 +63,9 @@ class NotificationsScreen extends ConsumerWidget {
 
   Widget _tile(BuildContext context, Map<String, dynamic> n, bool isDark) {
     final type = (n['type'] ?? n['kind'] ?? '').toString();
-    final (icon, color) = _style(type);
+    final (icon, baseColor) = _style(type);
+    final color =
+        baseColor == AppColors.brand && isDark ? AppColors.brandLight : baseColor;
     final read = n['read'] == true || n['read_at'] != null;
     final title = n['title'] as String? ?? n['subject'] as String? ?? 'Notification';
     final body = n['body'] as String? ?? n['message'] as String? ?? '';
@@ -113,8 +115,10 @@ class NotificationsScreen extends ConsumerWidget {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: const BoxDecoration(
-                          color: AppColors.brand,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.brandLight
+                              : AppColors.brand,
                           shape: BoxShape.circle,
                         ),
                       ),

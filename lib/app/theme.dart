@@ -51,6 +51,11 @@ extension AppThemeContext on BuildContext {
       isDarkMode ? AppColors.darkTextSecondary : AppColors.textSecondary;
   Color get borderColor => isDarkMode ? AppColors.darkBorder : AppColors.border;
   Color get cardColor => isDarkMode ? AppColors.darkCard : Colors.white;
+
+  /// Brand accent that stays readable in both themes — the deep brand blue
+  /// is too dark on dark surfaces, so dark mode uses the lighter variant.
+  Color get accentColor =>
+      isDarkMode ? AppColors.brandLight : AppColors.brand;
 }
 
 class AppRadii {

@@ -213,7 +213,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               fontWeight: FontWeight.w600,
               fontSize: 13,
               color: selected
-                  ? AppColors.brand
+                  ? (isDark ? AppColors.brandLight : AppColors.brand)
                   : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
             ),
           ),
@@ -252,7 +252,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   color: AppColors.brand.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: AppColors.brand, size: 22),
+                child: Icon(icon,
+                    color: isDark ? AppColors.brandLight : AppColors.brand,
+                    size: 22),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

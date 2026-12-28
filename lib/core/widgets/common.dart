@@ -20,7 +20,7 @@ class ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tint = color ?? AppColors.brand;
+    final tint = color ?? (isDark ? AppColors.brandLight : AppColors.brand);
 
     return GestureDetector(
       onTap: onTap,
@@ -92,10 +92,10 @@ class SectionHeader extends StatelessWidget {
               onTap: onAction,
               child: Text(
                 actionLabel!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.brand,
+                  color: context.accentColor,
                 ),
               ),
             ),

@@ -63,21 +63,24 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             _section('Services', isDark, [
               ListTile(
-                leading: const Icon(Icons.description_outlined, color: AppColors.brand),
+                leading: Icon(Icons.description_outlined,
+                    color: isDark ? AppColors.brandLight : AppColors.brand),
                 title: const Text('Statements'),
                 subtitle: const Text('Account statements and history'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.push('/statements'),
               ),
               ListTile(
-                leading: const Icon(Icons.notifications_outlined, color: AppColors.brand),
+                leading: Icon(Icons.notifications_outlined,
+                    color: isDark ? AppColors.brandLight : AppColors.brand),
                 title: const Text('Notifications'),
                 subtitle: const Text('Alerts and announcements'),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.push('/notifications'),
               ),
               ListTile(
-                leading: const Icon(Icons.support_agent_outlined, color: AppColors.brand),
+                leading: Icon(Icons.support_agent_outlined,
+                    color: isDark ? AppColors.brandLight : AppColors.brand),
                 title: const Text('Support'),
                 subtitle: const Text('Help centre and contact us'),
                 trailing: const Icon(Icons.chevron_right_rounded),
@@ -87,7 +90,8 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             _section('Security', isDark, [
               ListTile(
-                leading: const Icon(Icons.lock_reset_rounded, color: AppColors.brand),
+                leading: Icon(Icons.lock_reset_rounded,
+                    color: isDark ? AppColors.brandLight : AppColors.brand),
                 title: const Text('Change PIN'),
                 subtitle: const Text('Update your mobile sign-in PIN'),
                 trailing: const Icon(Icons.chevron_right_rounded),
@@ -202,7 +206,7 @@ class ProfileScreen extends ConsumerWidget {
     if (value == null || value.toString().isEmpty) return const SizedBox.shrink();
     return ListTile(
       dense: true,
-      leading: Icon(icon, color: AppColors.brand, size: 20),
+      leading: Icon(icon, color: context.accentColor, size: 20),
       title: Text(label, style: const TextStyle(fontSize: 13)),
       subtitle: Text(
         value.toString(),
