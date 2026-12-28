@@ -15,6 +15,25 @@ import '../shell/app_shell.dart';
 import '../shell/glass_nav_bar.dart';
 import '../../models/dashboard.dart';
 
+/// Bell icon with unread-count badge → notifications screen.
+class _NotificationBell extends ConsumerWidget {
+  const _NotificationBell();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(notificationsProvider).value?.unread ?? 0;
+    return IconButton(
+      onPressed: () => context.push('/notifications'),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text('$unread'),
+        backgroundColor: AppColors.danger,
+        child: const Icon(Icons.notifications_outlined),
+      ),
+    );
+  }
+}
+
 class MemberDashboardScreen extends ConsumerWidget {
   const MemberDashboardScreen({super.key});
 
@@ -67,6 +86,7 @@ class MemberDashboardScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      const _NotificationBell(),
                       const ThemeModeToggle(),
                     ],
                   ),

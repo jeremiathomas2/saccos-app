@@ -9,7 +9,204 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/lists.dart';
 import '../../core/widgets/theme_toggle.dart';
+import '../shell/app_shell.dart';
 import '../shell/glass_nav_bar.dart';
+
+/// Per-role dashboard emphasis. The backend returns a fixed KPI set; each
+/// staff role highlights the metrics and sections relevant to its job.
+class _RoleFocus {
+  const _RoleFocus({
+    required this.headlineKey,
+    required this.headlineLabel,
+    required this.kpiOrder,
+    required this.loansTitle,
+    this.banner,
+    this.quickActions = const [],
+  });
+
+  /// KPI key shown in the hero card.
+  final String headlineKey;
+  final String headlineLabel;
+
+  /// KPI keys rendered in the grid, in order (missing keys are skipped).
+  final List<String> kpiOrder;
+  final String loansTitle;
+  final String? banner;
+
+  /// (label, tab index resolver inputs) — indices resolved at build time.
+  final List<String> quickActions;
+}
+
+const _allKpis = [
+  'members',
+  'savings_total',
+  'share_capital',
+  'loans_outstanding',
+  'loans_active',
+  'pending_applications',
+  'pending_deposit_requests',
+  'received_today',
+];
+
+const _kpiMeta = <String, (String, IconData, Color)>{
+  'members': ('Members', Icons.people_outline, AppColors.brand),
+  'savings_total': ('Savings', Icons.savings_outlined, AppColors.success),
+  'share_capital': ('Share capital', Icons.pie_chart_outline, AppColors.warning),
+  'loans_outstanding': (
+    'Loans outstanding',
+    Icons.account_balance_outlined,
+    AppColors.brandLight
+  ),
+  'loans_active': ('Active loans', Icons.handshake_outlined, AppColors.success),
+  'pending_applications': (
+    'Pending applications',
+    Icons.assignment_outlined,
+    AppColors.warning
+  ),
+  'pending_deposit_requests': (
+    'Pending requests',
+    Icons.payments_outlined,
+    AppColors.danger
+  ),
+  'received_today': ('Received today', Icons.today_outlined, AppColors.brand),
+};
+
+const _roleFocus = <String, _RoleFocus>{
+  'super-admin': _RoleFocus(
+    headlineKey: 'pending_applications',
+    headlineLabel: 'Pending applications',
+    kpiOrder: _allKpis,
+    loansTitle: 'Recent loan applications',
+    banner: 'Full system overview — all modules and branches.',
+    quickActions: ['loans', 'requests', 'profile'],
+  ),
+  'general-manager': _RoleFocus(
+    headlineKey: 'loans_outstanding',
+    headlineLabel: 'Loans outstanding',
+    kpiOrder: _allKpis,
+    loansTitle: 'Recent loan applications',
+    banner: 'Executive overview of portfolio, deposits and member growth.',
+    quickActions: ['loans', 'requests', 'profile'],
+  ),
+  'branch-manager': _RoleFocus(
+    headlineKey: 'members',
+    headlineLabel: 'Active members',
+    kpiOrder: _allKpis,
+    loansTitle: 'Recent loan applications',
+    banner: 'Branch operations — members, teller activity and loan pipeline.',
+    quickActions: ['loans', 'requests', 'profile'],
+  ),
+  'accountant': _RoleFocus(
+    headlineKey: 'savings_total',
+    headlineLabel: 'Total savings',
+    kpiOrder: [
+      'savings_total',
+      'share_capital',
+      'received_today',
+      'loans_outstanding',
+      'members',
+    ],
+    loansTitle: 'Recent loan applications',
+    banner: 'Financial position — balances, collections and share capital.',
+    quickActions: ['requests', 'loans', 'profile'],
+  ),
+  'cashier': _RoleFocus(
+    headlineKey: 'pending_deposit_requests',
+    headlineLabel: 'Requests awaiting confirmation',
+    kpiOrder: [
+      'pending_deposit_requests',
+      'received_today',
+      'savings_total',
+      'members',
+    ],
+    loansTitle: 'Recent loan applications',
+    banner: 'Teller dashboard — confirm mobile deposits and repayments.',
+    quickActions: ['requests', 'loans', 'profile'],
+  ),
+  'loan-officer': _RoleFocus(
+    headlineKey: 'pending_applications',
+    headlineLabel: 'Pending applications',
+    kpiOrder: [
+      'pending_applications',
+      'loans_active',
+      'loans_outstanding',
+      'members',
+    ],
+    loansTitle: 'Loan pipeline',
+    banner: 'Review, recommend and track member loan applications.',
+    quickActions: ['loans', 'requests', 'profile'],
+  ),
+  'credit-manager': _RoleFocus(
+    headlineKey: 'loans_outstanding',
+    headlineLabel: 'Loans outstanding',
+    kpiOrder: [
+      'loans_outstanding',
+      'loans_active',
+      'pending_applications',
+      'members',
+    ],
+    loansTitle: 'Credit pipeline',
+    banner: 'Loan book quality, approvals and portfolio risk.',
+    quickActions: ['loans', 'requests', 'profile'],
+  ),
+  'membership-officer': _RoleFocus(
+    headlineKey: 'members',
+    headlineLabel: 'Active members',
+    kpiOrder: ['members', 'savings_total', 'share_capital', 'received_today'],
+    loansTitle: 'Recent loan applications',
+    banner: 'Membership growth, onboarding and share capital.',
+    quickActions: ['requests', 'loans', 'profile'],
+  ),
+  'internal-auditor': _RoleFocus(
+    headlineKey: 'pending_deposit_requests',
+    headlineLabel: 'Pending requests',
+    kpiOrder: _allKpis,
+    loansTitle: 'Recent loan applications',
+    banner: 'Audit view — exceptions, pending items and activity across modules.',
+    quickActions: ['requests', 'loans', 'profile'],
+  ),
+  'board-member': _RoleFocus(
+    headlineKey: 'savings_total',
+    headlineLabel: 'Total savings',
+    kpiOrder: [
+      'savings_total',
+      'share_capital',
+      'loans_outstanding',
+      'members',
+      'loans_active',
+    ],
+    loansTitle: 'Recent loan applications',
+    banner: 'Governance overview — portfolio, capital and membership.',
+    quickActions: ['loans', 'profile'],
+  ),
+  'hr-officer': _RoleFocus(
+    headlineKey: 'members',
+    headlineLabel: 'Active members',
+    kpiOrder: ['members', 'savings_total', 'received_today'],
+    loansTitle: 'Recent loan applications',
+    banner: 'HR & procurement — staff and member directory context.',
+    quickActions: ['profile'],
+  ),
+  'procurement-officer': _RoleFocus(
+    headlineKey: 'members',
+    headlineLabel: 'Active members',
+    kpiOrder: ['members', 'savings_total', 'received_today'],
+    loansTitle: 'Recent loan applications',
+    banner: 'HR & procurement — staff and member directory context.',
+    quickActions: ['profile'],
+  ),
+};
+
+const _defaultFocus = _RoleFocus(
+  headlineKey: 'pending_applications',
+  headlineLabel: 'Pending applications',
+  kpiOrder: _allKpis,
+  loansTitle: 'Recent loan applications',
+  quickActions: ['loans', 'requests', 'profile'],
+);
+
+_RoleFocus _focusFor(String? role) =>
+    _roleFocus[role?.toLowerCase()] ?? _defaultFocus;
 
 class StaffDashboardScreen extends ConsumerWidget {
   const StaffDashboardScreen({super.key});
@@ -19,6 +216,28 @@ class StaffDashboardScreen extends ConsumerWidget {
     final session = ref.watch(sessionProvider).value?.principal;
     final dashboard = ref.watch(staffDashboardProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final focus = _focusFor(session?.user?.role);
+
+    // Mirrors AppShell's tab layout so quick actions can jump tabs.
+    final canSeeRequests = session?.isStaff == true &&
+        (session!.user!.permissions.contains('*') ||
+            session.user!.permissions.any((p) =>
+                p == 'cashier.view' ||
+                p == 'cashier.transaction' ||
+                p == 'savings.transaction' ||
+                p == 'loan.repay'));
+    final pageCount = canSeeRequests ? 4 : 3;
+    int tabFor(String action) => switch (action) {
+          'loans' => 1,
+          'requests' => canSeeRequests ? 2 : 1,
+          'profile' => pageCount - 1,
+          _ => 0,
+        };
+    const actionMeta = {
+      'loans': (Icons.assignment_outlined, 'Loans'),
+      'requests': (Icons.payments_outlined, 'Requests'),
+      'profile': (Icons.person_outline_rounded, 'Profile'),
+    };
 
     return Scaffold(
       body: SafeArea(
@@ -84,9 +303,44 @@ class StaffDashboardScreen extends ConsumerWidget {
                 data: (data) {
                   final kpis = data['kpis'] as Map<String, dynamic>? ?? {};
                   final recent = (data['recent_loans'] as List?) ?? const [];
+                  final headlineValue = kpis[focus.headlineKey];
 
                   return SliverList(
                     delegate: SliverChildListDelegate([
+                      if (focus.banner != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: AppColors.brand.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.brand.withValues(alpha: 0.2),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.dashboard_customize_outlined,
+                                    size: 16, color: AppColors.brand),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Text(
+                                    focus.banner!,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.brand,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                         child: Container(
@@ -101,7 +355,7 @@ class StaffDashboardScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Pending applications',
+                                focus.headlineLabel,
                                 style: TextStyle(
                                   color: Colors.white.withValues(alpha: 0.85),
                                   fontSize: 13,
@@ -109,14 +363,15 @@ class StaffDashboardScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               Text(
-                                '${kpis['pending_applications'] ?? 0}',
+                                _kpiDisplay(headlineValue, focus.headlineKey),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 36,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              if ((kpis['pending_deposit_requests'] ?? 0) > 0) ...[
+                              if ((kpis['pending_deposit_requests'] ?? 0) > 0 &&
+                                  focus.headlineKey != 'pending_deposit_requests') ...[
                                 const SizedBox(height: AppSpacing.sm),
                                 Text(
                                   '${kpis['pending_deposit_requests']} mobile deposit request(s) awaiting confirmation',
@@ -132,7 +387,26 @@ class StaffDashboardScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.xl),
 
-                      // KPI grid
+                      // Quick actions → shell tabs
+                      if (focus.quickActions.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              for (final action in focus.quickActions)
+                                ActionTile(
+                                  icon: actionMeta[action]!.$1,
+                                  label: actionMeta[action]!.$2,
+                                  onTap: () =>
+                                      ref.read(shellTabProvider.notifier).state =
+                                          tabFor(action),
+                                ),
+                            ],
+                          ),
+                        ),
+
+                      // KPI grid (role-ordered)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                         child: GridView.count(
@@ -143,24 +417,15 @@ class StaffDashboardScreen extends ConsumerWidget {
                           crossAxisSpacing: AppSpacing.md,
                           childAspectRatio: 1.9,
                           children: [
-                            if (kpis.containsKey('members'))
-                              _kpi(context, 'Members', '${kpis['members']}', Icons.people_outline, AppColors.brand),
-                            if (kpis.containsKey('savings_total'))
-                              _kpi(context, 'Savings', formatMoney(kpis['savings_total'], compact: true), Icons.savings_outlined, AppColors.success),
-                            if (kpis.containsKey('share_capital'))
-                              _kpi(context, 'Share capital', formatMoney(kpis['share_capital'], compact: true), Icons.pie_chart_outline, AppColors.warning),
-                            if (kpis.containsKey('loans_outstanding'))
-                              _kpi(context, 'Loans out', formatMoney(kpis['loans_outstanding'], compact: true), Icons.account_balance_outlined, AppColors.brandLight),
-                            if (kpis.containsKey('loans_active'))
-                              _kpi(context, 'Active loans', '${kpis['loans_active']}', Icons.handshake_outlined, AppColors.success),
-                            if (kpis.containsKey('received_today'))
-                              _kpi(context, 'Received today', formatMoney(kpis['received_today'], compact: true), Icons.today_outlined, AppColors.brand),
+                            for (final key in focus.kpiOrder)
+                              if (kpis.containsKey(key))
+                                _kpiTile(context, key, kpis[key], isDark),
                           ],
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xxl),
 
-                      const SectionHeader(title: 'Recent loan applications'),
+                      SectionHeader(title: focus.loansTitle),
                       const SizedBox(height: AppSpacing.sm),
                       if (recent.isEmpty)
                         const Padding(
@@ -182,6 +447,27 @@ class StaffDashboardScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _kpiDisplay(dynamic value, String key) {
+    if (value == null) return key.contains('total') || key.contains('outstanding') || key == 'received_today' ? 'TZS 0' : '0';
+    if (value is num && (key.contains('total') || key.contains('outstanding') || key == 'received_today')) {
+      return formatMoney(value, compact: true);
+    }
+    return '$value';
+  }
+
+  Widget _kpiTile(BuildContext context, String key, dynamic value, bool isDark) {
+    final meta = _kpiMeta[key] ?? ('', Icons.circle_outlined, AppColors.brand);
+    final isMoney = key.contains('total') ||
+        key.contains('outstanding') ||
+        key == 'received_today';
+    final display = value == null
+        ? (isMoney ? 'TZS 0' : '0')
+        : isMoney
+            ? formatMoney(value as num, compact: true)
+            : '$value';
+    return _kpi(context, meta.$1, display, meta.$2, meta.$3);
   }
 
   Widget _kpi(BuildContext context, String label, String value, IconData icon, Color color) {

@@ -19,17 +19,39 @@ final accountsProvider = FutureProvider<AccountsResponse>((ref) async {
 });
 
 class TransactionFilter {
-  const TransactionFilter({this.type, this.status, this.query = '', this.page = 1});
+  const TransactionFilter({
+    this.type,
+    this.status,
+    this.kind,
+    this.accountId,
+    this.query = '',
+    this.page = 1,
+  });
 
   final String? type;
   final String? status;
+
+  /// 'savings' | 'shares' | 'loan_repayment' — narrows the feed to one ledger.
+  final String? kind;
+
+  /// Restrict to a single account (savings_account_id / share_account_id).
+  final int? accountId;
   final String query;
   final int page;
 
-  TransactionFilter copyWith({String? type, String? status, String? query, int? page}) =>
+  TransactionFilter copyWith({
+    String? type,
+    String? status,
+    String? kind,
+    int? accountId,
+    String? query,
+    int? page,
+  }) =>
       TransactionFilter(
         type: type ?? this.type,
         status: status ?? this.status,
+        kind: kind ?? this.kind,
+        accountId: accountId ?? this.accountId,
         query: query ?? this.query,
         page: page ?? this.page,
       );
@@ -40,6 +62,8 @@ final transactionsProvider =
   final response = await ref.read(dioProvider).get('/member/transactions', queryParameters: {
     if (filter.type != null && filter.type!.isNotEmpty) 'type': filter.type,
     if (filter.status != null && filter.status!.isNotEmpty) 'status': filter.status,
+    if (filter.kind != null && filter.kind!.isNotEmpty) 'kind': filter.kind,
+    if (filter.accountId != null) 'account_id': filter.accountId,
     if (filter.query.isNotEmpty) 'q': filter.query,
     'page': filter.page,
   });
@@ -92,6 +116,31 @@ final loanDetailProvider = FutureProvider.family<Loan, int>((ref, id) async {
 final memberProfileProvider = FutureProvider<Map<String, dynamic>>((ref) async {
   final response = await ref.read(dioProvider).get('/member/profile');
   return response.data['data'] as Map<String, dynamic>;
+});
+
+class NotificationsFeed {
+  const NotificationsFeed({required this.items, required this.unread});
+
+  final List<Map<String, dynamic>> items;
+  final int unread;
+}
+
+final notificationsProvider = FutureProvider<NotificationsFeed>((ref) async {
+  final response = await ref.read(dioProvider).get('/member/notifications');
+  final data = response.data as Map<String, dynamic>;
+  return NotificationsFeed(
+    items: (data['data'] as List?)
+            ?.map((e) => e as Map<String, dynamic>)
+            .toList() ??
+        const [],
+    unread: (data['meta']?['unread'] as num?)?.toInt() ?? 0,
+  );
+});
+
+/// Public institution config (name, contacts, currency) — no auth required.
+final appConfigProvider = FutureProvider<Map<String, dynamic>>((ref) async {
+  final response = await ref.read(dioProvider).get('/config');
+  return response.data as Map<String, dynamic>;
 });
 
 /// Upload a profile photo (member or staff) to the given API path.

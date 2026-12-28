@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/api/providers.dart';
@@ -58,6 +59,30 @@ class ProfileScreen extends ConsumerWidget {
               _row(context, Icons.business_outlined, 'Branch', p['branch']),
               _row(context, Icons.calendar_today_outlined, 'Joined', formatDate(p['joined_on'] as String?)),
               _row(context, Icons.badge_outlined, 'Category', p['member_category']),
+            ]),
+            const SizedBox(height: AppSpacing.lg),
+            _section('Services', isDark, [
+              ListTile(
+                leading: const Icon(Icons.description_outlined, color: AppColors.brand),
+                title: const Text('Statements'),
+                subtitle: const Text('Account statements and history'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/statements'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.notifications_outlined, color: AppColors.brand),
+                title: const Text('Notifications'),
+                subtitle: const Text('Alerts and announcements'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/notifications'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.support_agent_outlined, color: AppColors.brand),
+                title: const Text('Support'),
+                subtitle: const Text('Help centre and contact us'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/support'),
+              ),
             ]),
             const SizedBox(height: AppSpacing.lg),
             _section('Security', isDark, [
