@@ -35,17 +35,13 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen>
   @override
   Widget build(BuildContext context) {
     final accounts = ref.watch(accountsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('My accounts'),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: isDark ? AppColors.brandLight : AppColors.brand,
-          unselectedLabelColor: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-          indicatorColor: isDark ? AppColors.brandLight : AppColors.brand,
-          tabs: const [Tab(text: 'Savings'), Tab(text: 'Shares')],
+          tabs: [Tab(text: 'Savings'), Tab(text: 'Shares')],
         ),
       ),
       body: accounts.when(
@@ -110,13 +106,7 @@ class _AccountList extends StatelessWidget {
           final a = accounts[i];
           return Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : Colors.white,
-              borderRadius: BorderRadius.circular(AppRadii.card),
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.border,
-              ),
-            ),
+            decoration: context.cardDecoration(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

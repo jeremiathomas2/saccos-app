@@ -6,6 +6,11 @@ import '../../models/dashboard.dart';
 import '../../models/loan.dart';
 import '../api/api_client.dart';
 
+/// Global balance-visibility flag. When true, every money amount rendered
+/// through the shared widgets (wallet hero, transaction rows/cards, KPI and
+/// account tiles) is masked — the spec's "hidden balance" rule.
+final balanceVisibilityProvider = StateProvider<bool>((ref) => false);
+
 /// ---------------------------- Member data ----------------------------
 
 final memberDashboardProvider = FutureProvider<MemberDashboard>((ref) async {

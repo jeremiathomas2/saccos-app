@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import 'header.dart';
 
-/// Primary gradient CTA button with loading state.
+/// Primary gradient CTA button with loading state. Pill shape, 54px tall.
 class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,
@@ -34,7 +35,7 @@ class GradientButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadii.button),
           ),
           child: SizedBox(
-            height: 52,
+            height: 54,
             width: expanded ? double.infinity : null,
             child: Center(
               child: loading
@@ -59,7 +60,7 @@ class GradientButton extends StatelessWidget {
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -70,11 +71,11 @@ class GradientButton extends StatelessWidget {
       ),
     );
 
-    return child;
+    return Pressable(onTap: loading ? null : onPressed, child: child);
   }
 }
 
-/// Secondary outlined button.
+/// Secondary pill button — white with a 1px #E8ECF2 border.
 class GhostButton extends StatelessWidget {
   const GhostButton({
     super.key,
@@ -93,7 +94,7 @@ class GhostButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
-      height: 52,
+      height: 54,
       width: double.infinity,
       child: OutlinedButton.icon(
         onPressed: loading ? null : onPressed,

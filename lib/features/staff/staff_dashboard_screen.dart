@@ -7,6 +7,7 @@ import '../../core/api/providers.dart';
 import '../../core/auth/session.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/header.dart';
 import '../../core/widgets/lists.dart';
 import '../../core/widgets/theme_toggle.dart';
 import '../shell/app_shell.dart';
@@ -208,6 +209,33 @@ const _defaultFocus = _RoleFocus(
 _RoleFocus _focusFor(String? role) =>
     _roleFocus[role?.toLowerCase()] ?? _defaultFocus;
 
+/// Theme toggle wrapped in the round white header-button style.
+class _StaffHeaderTrailing extends StatelessWidget {
+  const _StaffHeaderTrailing();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: context.cardColor,
+        shape: BoxShape.circle,
+        boxShadow: context.isDarkMode
+            ? const []
+            : const [
+                BoxShadow(
+                  color: Color(0x1A101828),
+                  blurRadius: 20,
+                  offset: Offset(0, 8),
+                ),
+              ],
+      ),
+      child: const ThemeModeToggle(),
+    );
+  }
+}
+
 class StaffDashboardScreen extends ConsumerWidget {
   const StaffDashboardScreen({super.key});
 
@@ -249,37 +277,21 @@ class StaffDashboardScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              session?.user?.roleName ?? 'Staff',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          const ThemeModeToggle(),
-                        ],
-                      ),
-                      Text(
-                        [
-                          if (session?.displayName.isNotEmpty == true) session!.displayName,
-                          if (session?.user?.branch != null) session!.user!.branch!,
-                        ].join(' · '),
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
+                      AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.sm),
+                  child: RoundHeaderBar(
+                    title: session?.user?.roleName ?? 'Staff',
+                    subtitle: [
+                      if (session?.displayName.isNotEmpty == true)
+                        session!.displayName,
+                      if (session?.user?.branch != null) session!.user!.branch!,
+                    ].join(' · '),
+                    leading: RoundIconButton(
+                      icon: Icons.person_outline_rounded,
+                      onTap: () =>
+                          ref.read(shellTabProvider.notifier).state =
+                              pageCount - 1,
+                    ),
+                    trailing: const _StaffHeaderTrailing(),
                   ),
                 ),
               ),
@@ -481,11 +493,7 @@ class StaffDashboardScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
-      ),
+      decoration: context.cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -520,11 +528,7 @@ class StaffDashboardScreen extends ConsumerWidget {
         margin: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
         padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkCard : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
-        ),
+        decoration: context.cardDecoration(radius: AppRadii.cardSmall),
         child: Row(
           children: [
             Expanded(

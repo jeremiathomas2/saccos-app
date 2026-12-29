@@ -132,18 +132,18 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
         label: Text(label),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: AppColors.brand.withValues(alpha: 0.12),
+        selectedColor: AppColors.brand,
+        checkmarkColor: Colors.white,
         labelStyle: TextStyle(
           fontSize: 13,
-          color: selected
-              ? (isDark ? AppColors.brandLight : AppColors.brand)
-              : null,
-          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          fontWeight: FontWeight.w700,
+          color: selected ? Colors.white : null,
         ),
         side: BorderSide(
-          color: selected
-              ? (isDark ? AppColors.brandLight : AppColors.brand)
-              : (isDark ? AppColors.darkBorder : AppColors.border),
+          color: selected ? AppColors.brand : context.borderColor,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.chip),
         ),
       ),
     );
@@ -152,7 +152,10 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
   void _showDetail(BuildContext context, AppTransaction t, bool isDark) {
     showModalBottomSheet(
       context: context,
-      builder: (_) => Padding(
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => SingleChildScrollView(
+        child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -193,7 +196,7 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
                 color: t.isCredit
-                    ? AppColors.success
+                    ? (isDark ? AppColors.success : AppColors.successText)
                     : (isDark
                         ? AppColors.darkTextPrimary
                         : AppColors.textPrimary),
@@ -209,6 +212,7 @@ class _StatementsScreenState extends ConsumerState<StatementsScreen> {
               _row('Narration', t.narration!, isDark),
             const SizedBox(height: AppSpacing.xl),
           ],
+        ),
         ),
       ),
     );

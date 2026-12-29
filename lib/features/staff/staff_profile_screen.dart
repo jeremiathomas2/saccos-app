@@ -76,11 +76,7 @@ class StaffProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           Container(
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : Colors.white,
-              borderRadius: BorderRadius.circular(AppRadii.card),
-              border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
-            ),
+            decoration: context.cardDecoration(),
             child: Column(
               children: [
                 _tile(context, Icons.alternate_email_rounded, 'Username', user?.username),
@@ -91,14 +87,11 @@ class StaffProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           Container(
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : Colors.white,
-              borderRadius: BorderRadius.circular(AppRadii.card),
-              border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
-            ),
+            decoration: context.cardDecoration(),
             child: ListTile(
-              leading: const Icon(Icons.logout_rounded, color: AppColors.danger),
-              title: const Text('Sign out', style: TextStyle(color: AppColors.danger)),
+              leading: Icon(Icons.logout_rounded, color: context.errorColor),
+              title: Text('Sign out',
+                  style: TextStyle(color: context.errorColor)),
               onTap: () => _confirmLogout(context, ref),
             ),
           ),
@@ -138,7 +131,7 @@ class StaffProfileScreen extends ConsumerWidget {
               Navigator.pop(ctx);
               ref.read(sessionProvider.notifier).logout();
             },
-            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             child: const Text('Sign out'),
           ),
         ],

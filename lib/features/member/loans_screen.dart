@@ -8,6 +8,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/lists.dart';
+import '../../core/widgets/sheets.dart';
 import '../../models/loan.dart';
 import '../shell/glass_nav_bar.dart';
 
@@ -73,10 +74,9 @@ class LoansScreen extends ConsumerWidget {
   }
 
   void _showApplySheet(BuildContext context, WidgetRef ref, List<LoanProduct> products) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _ApplyLoanSheet(products: products),
+    showAppSheet(
+      context,
+      child: _ApplyLoanSheet(products: products),
     );
   }
 }
@@ -93,11 +93,7 @@ class _LoanCard extends StatelessWidget {
       onTap: () => context.push('/loan/${loan.id}'),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkCard : Colors.white,
-          borderRadius: BorderRadius.circular(AppRadii.card),
-          border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
-        ),
+        decoration: context.cardDecoration(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -264,7 +260,7 @@ class _ApplyLoanSheetState extends ConsumerState<_ApplyLoanSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             if (_done) ...[
-              const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 56),
+              const Center(child: SuccessBadge()),
               const SizedBox(height: AppSpacing.md),
               Text(
                 'Your loan application${_loanNo != null ? ' $_loanNo' : ''} was submitted and is now under review.',
@@ -325,7 +321,10 @@ class _ApplyLoanSheetState extends ConsumerState<_ApplyLoanSheet> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
+                Text(_error!,
+                    style: TextStyle(
+                        color: isDark ? AppColors.error : AppColors.errorText,
+                        fontSize: 13)),
               ],
               const SizedBox(height: AppSpacing.xl),
               GradientButton(
@@ -351,8 +350,8 @@ class _ApplyLoanSheetState extends ConsumerState<_ApplyLoanSheet> {
         decoration: BoxDecoration(
           color: selected
               ? AppColors.brand.withValues(alpha: isDark ? 0.2 : 0.08)
-              : (isDark ? AppColors.darkSurface : AppColors.brandSurface),
-          borderRadius: BorderRadius.circular(14),
+              : context.tileColor,
+          borderRadius: BorderRadius.circular(AppRadii.cardSmall),
           border: Border.all(
             color: selected
                 ? (isDark ? AppColors.brandLight : AppColors.brand)

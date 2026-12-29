@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/theme.dart';
 import '../../core/auth/session.dart';
+import '../../core/widgets/sheets.dart';
+import '../../core/widgets/theme_toggle.dart';
 import '../member/accounts_screen.dart';
 import '../member/dashboard_screen.dart';
 import '../member/loans_screen.dart';
@@ -17,7 +21,9 @@ import 'staff_loan_queue_tab.dart';
 final shellTabProvider = StateProvider<int>((ref) => 0);
 
 /// Role-aware shell: members get the self-service tabs, staff get the
-/// operational tabs derived from their backend permissions.
+/// operational tabs derived from their backend permissions. The bottom bar
+/// is the wallet-style [FloatingBottomBar]: max 4 items plus a raised centre
+/// action button that opens a "More" sheet for overflow destinations.
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
@@ -46,8 +52,161 @@ class _AppShellState extends ConsumerState<AppShell> {
     if (_pageController.page?.round() == index) return;
     _pageController.animateToPage(
       index,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOutCubic,
+      duration: AppMotion.normal,
+      curve: AppMotion.easeOut,
+    );
+  }
+
+  void _selectPage(int index, int pageCount) {
+    final clamped = index.clamp(0, pageCount - 1);
+    ref.read(shellTabProvider.notifier).state = clamped;
+  }
+
+  void _openMoreSheet(BuildContext context, WidgetRef ref, bool isStaff,
+      bool canSeeRequests, int pageCount) {
+    showAppSheet(
+      context,
+      child: AppSheet(
+        title: 'More',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!isStaff) ...[
+              _moreTile(
+                context,
+                icon: Icons.receipt_long_rounded,
+                label: 'Activity',
+                onTap: () {
+                  Navigator.pop(context);
+                  _selectPage(3, pageCount);
+                },
+              ),
+              _moreTile(
+                context,
+                icon: Icons.description_outlined,
+                label: 'Statements',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/statements');
+                },
+              ),
+              _moreTile(
+                context,
+                icon: Icons.notifications_outlined,
+                label: 'Notifications',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/notifications');
+                },
+              ),
+              _moreTile(
+                context,
+                icon: Icons.support_agent_outlined,
+                label: 'Support',
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/support');
+                },
+              ),
+            ] else ...[
+              if (canSeeRequests)
+                _moreTile(
+                  context,
+                  icon: Icons.payments_outlined,
+                  label: 'Requests',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _selectPage(2, pageCount);
+                  },
+                ),
+              _moreTile(
+                context,
+                icon: Icons.assignment_outlined,
+                label: 'Loan applications',
+                onTap: () {
+                  Navigator.pop(context);
+                  _selectPage(1, pageCount);
+                },
+              ),
+              _moreTile(
+                context,
+                icon: Icons.person_outline_rounded,
+                label: 'Profile',
+                onTap: () {
+                  Navigator.pop(context);
+                  _selectPage(pageCount - 1, pageCount);
+                },
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            // Appearance toggle relocated from the dashboard header.
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: context.tintColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.contrast_rounded,
+                  size: 20,
+                  color: context.accentColor,
+                ),
+              ),
+              title: Text(
+                'Appearance',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: context.textPrimaryColor,
+                ),
+              ),
+              subtitle: Text(
+                'Toggle dark mode',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: context.textSecondaryColor,
+                ),
+              ),
+              trailing: const ThemeModeToggle(),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _moreTile(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          color: context.tintColor,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 20, color: context.accentColor),
+      ),
+      title: Text(
+        label,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: context.textPrimaryColor,
+        ),
+      ),
+      trailing: Icon(Icons.chevron_right_rounded,
+          color: context.textSecondaryColor),
+      onTap: onTap,
     );
   }
 
@@ -80,55 +239,61 @@ class _AppShellState extends ConsumerState<AppShell> {
             ProfileScreen(),
           ];
 
+    // Max 4 items + centre action. Members: Home, Accounts, Loans, Profile;
+    // Activity lives in the More sheet. Staff: Home, Loans, [Requests,]
+    // Profile.
     final items = isStaff
-        ? <GlassNavItem>[
-            const GlassNavItem(
+        ? <FloatingNavItem>[
+            const FloatingNavItem(
               icon: Icons.space_dashboard_outlined,
               activeIcon: Icons.space_dashboard_rounded,
               label: 'Home',
+              pageIndex: 0,
             ),
-            const GlassNavItem(
+            const FloatingNavItem(
               icon: Icons.assignment_outlined,
               activeIcon: Icons.assignment_rounded,
               label: 'Loans',
+              pageIndex: 1,
             ),
             if (canSeeRequests)
-              const GlassNavItem(
+              const FloatingNavItem(
                 icon: Icons.payments_outlined,
                 activeIcon: Icons.payments_rounded,
                 label: 'Requests',
+                pageIndex: 2,
               ),
-            const GlassNavItem(
+            FloatingNavItem(
               icon: Icons.person_outline_rounded,
               activeIcon: Icons.person_rounded,
               label: 'Profile',
+              pageIndex: pages.length - 1,
             ),
           ]
-        : const <GlassNavItem>[
-            GlassNavItem(
+        : const <FloatingNavItem>[
+            FloatingNavItem(
               icon: Icons.home_outlined,
               activeIcon: Icons.home_rounded,
               label: 'Home',
+              pageIndex: 0,
             ),
-            GlassNavItem(
+            FloatingNavItem(
               icon: Icons.account_balance_wallet_outlined,
               activeIcon: Icons.account_balance_wallet_rounded,
               label: 'Accounts',
+              pageIndex: 1,
             ),
-            GlassNavItem(
+            FloatingNavItem(
               icon: Icons.account_balance_outlined,
               activeIcon: Icons.account_balance_rounded,
               label: 'Loans',
+              pageIndex: 2,
             ),
-            GlassNavItem(
-              icon: Icons.receipt_long_outlined,
-              activeIcon: Icons.receipt_long_rounded,
-              label: 'Activity',
-            ),
-            GlassNavItem(
+            FloatingNavItem(
               icon: Icons.person_outline_rounded,
               activeIcon: Icons.person_rounded,
               label: 'Profile',
+              pageIndex: 4,
             ),
           ];
 
@@ -156,10 +321,18 @@ class _AppShellState extends ConsumerState<AppShell> {
             ref.read(shellTabProvider.notifier).state = i,
         children: pages,
       ),
-      bottomNavigationBar: GlassNavBar(
-        index: safeIndex,
-        onTap: (i) => ref.read(shellTabProvider.notifier).state = i,
+      bottomNavigationBar: FloatingBottomBar(
+        selectedIndex: safeIndex,
+        onSelect: (i) => _selectPage(i, pages.length),
         items: items,
+        centerIcon: Icons.add_rounded,
+        onCenterTap: () => _openMoreSheet(
+          context,
+          ref,
+          isStaff,
+          canSeeRequests,
+          pages.length,
+        ),
       ),
     );
   }

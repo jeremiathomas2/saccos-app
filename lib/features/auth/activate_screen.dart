@@ -67,6 +67,7 @@ class _ActivateScreenState extends ConsumerState<ActivateScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBg : Colors.white,
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -149,12 +150,16 @@ class _ActivateScreenState extends ConsumerState<ActivateScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
-                    color: AppColors.danger.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    color: (isDark ? AppColors.error : AppColors.errorText)
+                        .withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
                     _error!,
-                    style: const TextStyle(color: AppColors.danger, fontSize: 13),
+                    style: TextStyle(
+                      color: isDark ? AppColors.error : AppColors.errorText,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
               ],

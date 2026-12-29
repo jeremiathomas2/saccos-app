@@ -120,7 +120,7 @@ class StaffLoanDetailScreen extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xl),
 
-        _section('Details', isDark, [
+        _section(context, 'Details', isDark, [
           _row(isDark, 'Product', l['product_name']),
           _row(isDark, 'Purpose', l['purpose']),
           _row(isDark, 'Channel', l['channel']),
@@ -133,13 +133,13 @@ class StaffLoanDetailScreen extends ConsumerWidget {
         ]),
 
         const SizedBox(height: AppSpacing.lg),
-        _section('Guarantors', isDark, _listSection(isDark, l['guarantors'] as List?, (g) =>
+        _section(context, 'Guarantors', isDark, _listSection(isDark, l['guarantors'] as List?, (g) =>
             '${g['name']} · ${g['relationship'] ?? ''} · ${formatMoney(g['guaranteed_amount'] as num?, compact: true)}')),
         const SizedBox(height: AppSpacing.lg),
-        _section('Collateral', isDark, _listSection(isDark, l['collaterals'] as List?, (c) =>
+        _section(context, 'Collateral', isDark, _listSection(isDark, l['collaterals'] as List?, (c) =>
             '${c['type'] ?? ''} ${c['description'] ?? ''} · ${formatMoney(c['estimated_value'] as num?, compact: true)}')),
         const SizedBox(height: AppSpacing.lg),
-        _section('Decision history', isDark, _listSection(isDark, l['approvals'] as List?, (a) =>
+        _section(context, 'Decision history', isDark, _listSection(isDark, l['approvals'] as List?, (a) =>
             '${a['approver'] ?? '—'} · ${a['decision']} · ${formatMoney(a['amount'] as num?, compact: true)} · ${formatDate((a['decided_at'] as String?)?.substring(0, 10))}')),
 
         if (actionable && (canRecommend || canApprove)) ...[
@@ -156,8 +156,8 @@ class StaffLoanDetailScreen extends ConsumerWidget {
                   child: OutlinedButton(
                     onPressed: () => _decide(context, ref, 'rejected'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.danger,
-                      side: const BorderSide(color: AppColors.danger),
+                      foregroundColor: context.errorColor,
+                      side: BorderSide(color: context.errorColor),
                       minimumSize: const Size.fromHeight(52),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadii.button),
@@ -209,7 +209,7 @@ class StaffLoanDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _section(String title, bool isDark, List<Widget> children) {
+  Widget _section(BuildContext context, String title, bool isDark, List<Widget> children) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -226,11 +226,7 @@ class StaffLoanDetailScreen extends ConsumerWidget {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkCard : Colors.white,
-            borderRadius: BorderRadius.circular(AppRadii.card),
-            border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
-          ),
+          decoration: context.cardDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: children,

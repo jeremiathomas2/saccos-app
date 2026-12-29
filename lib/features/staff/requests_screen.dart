@@ -53,12 +53,7 @@ class StaffRequestsScreen extends ConsumerWidget {
                 return Container(
                   margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkCard : Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                        color: isDark ? AppColors.darkBorder : AppColors.border),
-                  ),
+                  decoration: context.cardDecoration(radius: AppRadii.cardSmall),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -118,15 +113,20 @@ class StaffRequestsScreen extends ConsumerWidget {
                         children: [
                           TextButton(
                             onPressed: () => _reject(context, ref, r),
-                            child: const Text('Reject',
-                                style: TextStyle(color: AppColors.danger)),
+                            child: Text('Reject',
+                                style:
+                                    TextStyle(color: context.errorColor)),
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           FilledButton(
                             onPressed: () => _confirm(context, ref, r),
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.brand,
-                              minimumSize: const Size(90, 40),
+                              minimumSize: const Size(90, 44),
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(AppRadii.button),
+                              ),
                             ),
                             child: const Text('Confirm'),
                           ),

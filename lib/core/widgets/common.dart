@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import 'header.dart';
 
 /// Small tinted-circle quick action used on dashboards.
 class ActionTile extends StatelessWidget {
@@ -22,7 +23,7 @@ class ActionTile extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final tint = color ?? (isDark ? AppColors.brandLight : AppColors.brand);
 
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -34,7 +35,7 @@ class ActionTile extends StatelessWidget {
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: tint.withValues(alpha: isDark ? 0.18 : 0.1),
+                color: tint.withValues(alpha: isDark ? 0.2 : 0.12),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: tint, size: 26),
@@ -113,24 +114,24 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, icon) = _style(status);
+    final (bg, fg, icon) = _colors(context, status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: color),
+          Icon(icon, size: 12, color: fg),
           const SizedBox(width: 4),
           Text(
             _label(status),
             style: TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: color,
+              fontWeight: FontWeight.w700,
+              color: fg,
             ),
           ),
         ],
@@ -138,7 +139,10 @@ class StatusChip extends StatelessWidget {
     );
   }
 
-  (Color, IconData) _style(String s) {
+  /// Returns (tint background, AA-safe foreground, icon).
+  (Color, Color, IconData) _colors(BuildContext context, String s) {
+    final isDark = context.isDarkMode;
+    Color tint(Color c) => c.withValues(alpha: isDark ? 0.2 : 0.12);
     switch (s.toLowerCase()) {
       case 'posted':
       case 'active':
@@ -146,22 +150,45 @@ class StatusChip extends StatelessWidget {
       case 'disbursed':
       case 'closed':
       case 'paid':
-        return (AppColors.success, Icons.check_circle_outline);
+      case 'completed':
+        return (
+          tint(AppColors.success),
+          isDark ? AppColors.success : AppColors.successText,
+          Icons.check_circle_outline,
+        );
       case 'pending':
       case 'submitted':
       case 'under_review':
       case 'recommended':
       case 'partial':
-        return (AppColors.warning, Icons.schedule_outlined);
+      case 'processing':
+        return (
+          tint(AppColors.warning),
+          isDark ? AppColors.warning : AppColors.warningText,
+          Icons.schedule_outlined,
+        );
       case 'rejected':
       case 'failed':
       case 'overdue':
       case 'suspended':
-        return (AppColors.danger, Icons.error_outline);
+        return (
+          tint(AppColors.error),
+          isDark ? AppColors.error : AppColors.errorText,
+          Icons.error_outline,
+        );
       case 'reversed':
-        return (AppColors.textSecondary, Icons.undo);
+      case 'draft':
+        return (
+          tint(AppColors.info),
+          isDark ? AppColors.info : const Color(0xFF175CD3),
+          Icons.undo,
+        );
       default:
-        return (AppColors.brand, Icons.info_outline);
+        return (
+          tint(context.accentColor),
+          context.accentColor,
+          Icons.info_outline,
+        );
     }
   }
 

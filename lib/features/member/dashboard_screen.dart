@@ -6,11 +6,13 @@ import '../../app/theme.dart';
 import '../../core/api/providers.dart';
 import '../../core/auth/session.dart';
 import '../../core/utils/format.dart';
-import '../../core/widgets/balance_card.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/header.dart';
 import '../../core/widgets/lists.dart';
-import '../../core/widgets/theme_toggle.dart';
+import '../../core/widgets/quick_transfer.dart';
+import '../../core/widgets/sheets.dart';
+import '../../core/widgets/wallet_hero.dart';
 import '../shell/app_shell.dart';
 import '../shell/glass_nav_bar.dart';
 import '../../models/dashboard.dart';
@@ -22,14 +24,11 @@ class _NotificationBell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(notificationsProvider).value?.unread ?? 0;
-    return IconButton(
-      onPressed: () => context.push('/notifications'),
-      icon: Badge(
-        isLabelVisible: unread > 0,
-        label: Text('$unread'),
-        backgroundColor: AppColors.danger,
-        child: const Icon(Icons.notifications_outlined),
-      ),
+    return RoundIconButton(
+      icon: Icons.notifications_outlined,
+      tooltip: 'Notifications',
+      badgeCount: unread,
+      onTap: () => context.push('/notifications'),
     );
   }
 }
@@ -49,46 +48,24 @@ class MemberDashboardScreen extends ConsumerWidget {
           onRefresh: () async => ref.invalidate(memberDashboardProvider),
           child: CustomScrollView(
             slivers: [
-              // Header
+              // Header — round buttons, centered greeting, bell.
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _greeting(),
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                                color: Theme.of(context).brightness == Brightness.dark
-                                    ? AppColors.darkTextPrimary
-                                    : AppColors.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              session?.memberNo.isNotEmpty == true
-                                  ? 'Member No: ${session!.memberNo}'
-                                  : session?.displayName ?? '',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: Theme.of(context).brightness == Brightness.dark
-                                    ? AppColors.darkTextSecondary
-                                    : AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const _NotificationBell(),
-                      const ThemeModeToggle(),
-                    ],
+                      AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.sm),
+                  child: RoundHeaderBar(
+                    title: session?.displayName.isNotEmpty == true
+                        ? session!.displayName
+                        : 'T20 Kiganjani',
+                    subtitle:
+                        '${_greeting()} · ${session?.memberNo.isNotEmpty == true ? 'Member ${session!.memberNo}' : 'Member'}',
+                    leading: RoundIconButton(
+                      icon: Icons.person_outline_rounded,
+                      tooltip: 'Profile',
+                      onTap: () =>
+                          ref.read(shellTabProvider.notifier).state = 4,
+                    ),
+                    trailing: const _NotificationBell(),
                   ),
                 ),
               ),
@@ -96,14 +73,14 @@ class MemberDashboardScreen extends ConsumerWidget {
               dashboard.when(
                 loading: () => const SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.all(AppSpacing.lg),
+                    padding: EdgeInsets.all(AppSpacing.xl),
                     child: Column(
                       children: [
-                        SkeletonBox(height: 190, radius: 24),
-                        SizedBox(height: AppSpacing.lg),
-                        SkeletonBox(height: 90, radius: 20),
-                        SizedBox(height: AppSpacing.lg),
-                        SkeletonBox(height: 200, radius: 20),
+                        SkeletonBox(height: 280, radius: 32),
+                        SizedBox(height: AppSpacing.xl),
+                        SkeletonBox(height: 92, radius: 22),
+                        SizedBox(height: AppSpacing.xl),
+                        SkeletonBox(height: 148, radius: 22),
                       ],
                     ),
                   ),
@@ -116,65 +93,85 @@ class MemberDashboardScreen extends ConsumerWidget {
                 ),
                 data: (data) => SliverList(
                   delegate: SliverChildListDelegate([
-                    // Balance carousel (savings / shares / loans)
+                    // Wallet hero — savings with shares/loans sub-tiles.
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                      child: _BalanceCarousel(data: data),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xl),
+                      child: WalletHeroCard(
+                        label: 'Total savings',
+                        amount: data.savingsBalance,
+                        memberName: data.name,
+                        memberNo: data.memberNo,
+                        stats: [
+                          WalletStat(
+                            label: 'Shares',
+                            amount: data.shareBalance,
+                          ),
+                          WalletStat(
+                            label: 'Loan balance',
+                            amount: data.outstandingLoans,
+                          ),
+                        ],
+                        onAddSavings: () =>
+                            _openDepositSheet(context, ref, data),
+                        onTransfer: () => _openQuickActions(context, ref),
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
 
-                    // Quick actions
-                    const SectionHeader(title: 'Quick actions'),
-                    const SizedBox(height: AppSpacing.md),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          ActionTile(
-                            icon: Icons.add_card_rounded,
-                            label: 'Deposit',
-                            onTap: () => _openDepositSheet(context, ref, data),
-                          ),
-                          ActionTile(
-                            icon: Icons.account_balance_outlined,
-                            label: 'Loans',
-                            onTap: () =>
-                                ref.read(shellTabProvider.notifier).state = 2,
-                          ),
-                          ActionTile(
-                            icon: Icons.receipt_long_rounded,
-                            label: 'Activity',
-                            onTap: () =>
-                                ref.read(shellTabProvider.notifier).state = 3,
-                          ),
-                          ActionTile(
-                            icon: Icons.person_outline_rounded,
-                            label: 'Profile',
-                            onTap: () =>
-                                ref.read(shellTabProvider.notifier).state = 4,
-                          ),
-                        ],
-                      ),
+                    // Quick transfer row — dashed Add + avatar shortcuts.
+                    QuickTransferRow(
+                      onAdd: () => _openDepositSheet(context, ref, data),
+                      contacts: [
+                        QuickTransferContact(
+                          name: 'Deposit',
+                          initials: 'DP',
+                          color: AppColors.success,
+                          onTap: () =>
+                              _openDepositSheet(context, ref, data),
+                        ),
+                        QuickTransferContact(
+                          name: 'Loans',
+                          initials: 'LN',
+                          onTap: () =>
+                              ref.read(shellTabProvider.notifier).state = 2,
+                        ),
+                        QuickTransferContact(
+                          name: 'Activity',
+                          initials: 'AC',
+                          color: AppColors.info,
+                          onTap: () =>
+                              ref.read(shellTabProvider.notifier).state = 3,
+                        ),
+                        QuickTransferContact(
+                          name: 'Profile',
+                          initials: 'PR',
+                          color: AppColors.warning,
+                          onTap: () =>
+                              ref.read(shellTabProvider.notifier).state = 4,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.xxl),
+                    const SizedBox(height: AppSpacing.lg),
 
                     // Next installment
                     if (data.nextInstallment != null) ...[
                       const SectionHeader(title: 'Next repayment'),
                       const SizedBox(height: AppSpacing.sm),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xl),
                         child: _NextInstallmentCard(data.nextInstallment!),
                       ),
-                      const SizedBox(height: AppSpacing.xxl),
+                      const SizedBox(height: AppSpacing.xl),
                     ],
 
-                    // Recent transactions
+                    // Latest transactions as horizontal TxnCards.
                     SectionHeader(
-                      title: 'Recent activity',
+                      title: 'Latest transactions',
                       actionLabel: 'View all',
-                      onAction: () {},
+                      onAction: () =>
+                          ref.read(shellTabProvider.notifier).state = 3,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     if (data.recentTransactions.isEmpty)
@@ -183,20 +180,26 @@ class MemberDashboardScreen extends ConsumerWidget {
                         child: EmptyState(
                           icon: Icons.receipt_long_outlined,
                           title: 'No transactions yet',
-                          message: 'Your deposits, withdrawals and repayments will appear here.',
+                          message:
+                              'Your deposits, withdrawals and repayments will appear here.',
                         ),
                       )
                     else
-                      ...data.recentTransactions.take(6).map(
-                            (t) => TransactionRow(
-                              title: t.title,
-                              subtitle: t.reference ?? t.narration ?? '',
-                              amount: t.amount,
-                              isCredit: t.isCredit,
-                              status: t.status,
-                              date: t.date,
-                            ),
-                          ),
+                      TxnCardStrip(
+                        children: data.recentTransactions
+                            .take(8)
+                            .map(
+                              (t) => TxnCard(
+                                title: t.title,
+                                subtitle: t.reference ??
+                                    t.narration ??
+                                    formatDate(t.date),
+                                amount: t.amount,
+                                isCredit: t.isCredit,
+                              ),
+                            )
+                            .toList(),
+                      ),
                     const SizedBox(height: kGlassNavBarClearance),
                   ]),
                 ),
@@ -216,98 +219,92 @@ class MemberDashboardScreen extends ConsumerWidget {
   }
 
   void _openDepositSheet(BuildContext context, WidgetRef ref, MemberDashboard data) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const _DepositSheet(),
+    showAppSheet(
+      context,
+      child: const _DepositSheet(),
     );
   }
-}
 
-class _BalanceCarousel extends StatefulWidget {
-  const _BalanceCarousel({required this.data});
-
-  final MemberDashboard data;
-
-  @override
-  State<_BalanceCarousel> createState() => _BalanceCarouselState();
-}
-
-class _BalanceCarouselState extends State<_BalanceCarousel> {
-  final _controller = PageController(viewportFraction: 0.92);
-  int _page = 0;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void _openQuickActions(BuildContext context, WidgetRef ref) {
+    showAppSheet(
+      context,
+      child: AppSheet(
+        title: 'Quick actions',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _actionTile(
+              context,
+              icon: Icons.add_card_rounded,
+              label: 'Deposit savings',
+              onTap: () {
+                Navigator.pop(context);
+                final data = ref.read(memberDashboardProvider).value;
+                if (data != null) _openDepositSheet(context, ref, data);
+              },
+            ),
+            _actionTile(
+              context,
+              icon: Icons.account_balance_outlined,
+              label: 'My loans',
+              onTap: () {
+                Navigator.pop(context);
+                ref.read(shellTabProvider.notifier).state = 2;
+              },
+            ),
+            _actionTile(
+              context,
+              icon: Icons.receipt_long_rounded,
+              label: 'Activity',
+              onTap: () {
+                Navigator.pop(context);
+                ref.read(shellTabProvider.notifier).state = 3;
+              },
+            ),
+            _actionTile(
+              context,
+              icon: Icons.description_outlined,
+              label: 'Statements',
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/statements');
+              },
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+        ),
+      ),
+    );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final data = widget.data;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cards = [
-      BalanceCard(
-        title: 'Total savings',
-        amount: data.savingsBalance,
-        subtitle: '${data.activeLoans} active loan${data.activeLoans == 1 ? '' : 's'}',
-        stats: [
-          BalanceStat(label: 'Shares', value: formatMoney(data.shareBalance, compact: true)),
-          BalanceStat(label: 'Loans', value: formatMoney(data.outstandingLoans, compact: true)),
-        ],
-      ),
-      BalanceCard(
-        title: 'Share capital',
-        amount: data.shareBalance,
-        subtitle: 'Your ownership in the cooperative',
-      ),
-      BalanceCard(
-        title: 'Loan balance',
-        amount: data.outstandingLoans,
-        subtitle: data.nextInstallment != null
-            ? 'Next due ${formatDate(data.nextInstallment!.dueDate)}'
-            : 'No active loans',
-      ),
-    ];
-
-    return Column(
-      children: [
-        SizedBox(
-          height: 236,
-          child: PageView(
-            controller: _controller,
-            onPageChanged: (i) => setState(() => _page = i),
-            children: cards
-                .map(
-                  (card) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: card,
-                  ),
-                )
-                .toList(),
-          ),
+  Widget _actionTile(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          color: context.tintColor,
+          shape: BoxShape.circle,
         ),
-        const SizedBox(height: AppSpacing.md),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            cards.length,
-            (i) => AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: _page == i ? 18 : 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: _page == i
-                    ? (isDark ? AppColors.brandLight : AppColors.brand)
-                    : (isDark ? AppColors.darkBorder : AppColors.border),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-          ),
+        child: Icon(icon, size: 20, color: context.accentColor),
+      ),
+      title: Text(
+        label,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: context.textPrimaryColor,
         ),
-      ],
+      ),
+      trailing: Icon(Icons.chevron_right_rounded,
+          color: context.textSecondaryColor),
+      onTap: onTap,
     );
   }
 }
@@ -319,24 +316,22 @@ class _NextInstallmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = context.isDarkMode;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
-      ),
+      decoration: context.cardDecoration(),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.12),
+              color: AppColors.warning.withValues(alpha: 0.14),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.event_outlined, color: AppColors.warning, size: 20),
+            child: Icon(Icons.event_outlined,
+                color: isDark ? AppColors.warning : AppColors.warningText,
+                size: 20),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -347,30 +342,28 @@ class _NextInstallmentCard extends StatelessWidget {
                   formatMoney(installment.totalDue),
                   style: TextStyle(
                     fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    color: context.textPrimaryColor,
                   ),
                 ),
                 Text(
                   'Due ${formatDate(installment.dueDate)} · ${installment.loanNo}',
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                    color: context.textSecondaryColor,
                   ),
                 ),
               ],
             ),
           ),
           TextButton(
-            onPressed: () =>
-                context.push('/loan/${installment.loanId}'),
+            onPressed: () => context.push('/loan/${installment.loanId}'),
             child: const Text('Pay'),
           ),
         ],
       ),
     );
   }
-
 }
 
 class _DepositSheet extends ConsumerStatefulWidget {
@@ -429,23 +422,26 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
   @override
   Widget build(BuildContext context) {
     final accounts = ref.watch(accountsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = context.isDarkMode;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        left: AppSpacing.xl,
-        right: AppSpacing.xl,
-        top: AppSpacing.lg,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
-      ),
-      child: accounts.when(
-        loading: () => const SizedBox(height: 200, child: Center(child: CircularProgressIndicator())),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: AppSpacing.xl,
+          right: AppSpacing.xl,
+          top: AppSpacing.lg,
+          bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
+        ),
+        child: accounts.when(
+        loading: () => const SizedBox(
+            height: 200, child: Center(child: CircularProgressIndicator())),
         error: (e, _) => SizedBox(
           height: 200,
           child: ErrorState(message: apiErrorMessage(e)),
         ),
         data: (data) {
-          final savings = data.savings.where((a) => a.status == 'active').toList();
+          final savings =
+              data.savings.where((a) => a.status == 'active').toList();
           if (_accountId == null && savings.isNotEmpty) {
             _accountId = savings.first.id;
           }
@@ -454,40 +450,32 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkBorder : AppColors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
+              Center(child: SheetHandle()),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 _done ? 'Deposit requested' : 'Deposit',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                  letterSpacing: -0.3,
+                  color: context.textPrimaryColor,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
               if (_done) ...[
-                const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 56),
+                const Center(child: SuccessBadge()),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'Your deposit of ${formatMoney(double.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0)} was submitted for confirmation.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-                  ),
+                  style:
+                      TextStyle(color: context.textSecondaryColor),
                 ),
                 if (_reference != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Reference: $_reference',
+                    textAlign: TextAlign.center,
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -497,7 +485,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                      color: context.textSecondaryColor),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 GradientButton(
@@ -510,7 +498,7 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                    color: context.textSecondaryColor,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -523,15 +511,24 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
                     children: savings.map((a) {
                       final selected = _accountId == a.id;
                       return ChoiceChip(
-                        label: Text('${a.product ?? 'Savings'} · ${maskAccount(a.accountNo)}'),
+                        label: Text(
+                            '${a.product ?? 'Savings'} · ${maskAccount(a.accountNo)}'),
                         selected: selected,
                         onSelected: (_) => setState(() => _accountId = a.id),
-                        selectedColor: AppColors.brand.withValues(alpha: 0.12),
+                        selectedColor: AppColors.brand,
+                        backgroundColor: context.cardColor,
                         labelStyle: TextStyle(
+                          color: selected ? Colors.white : null,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                        side: BorderSide(
                           color: selected
-                              ? (isDark ? AppColors.brandLight : AppColors.brand)
-                              : null,
-                          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                              ? AppColors.brand
+                              : context.borderColor,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadii.chip),
                         ),
                       );
                     }).toList(),
@@ -539,7 +536,8 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
                 const SizedBox(height: AppSpacing.lg),
                 TextField(
                   controller: _amountCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(
                     labelText: 'Amount (TZS)',
                     hintText: '0',
@@ -548,25 +546,31 @@ class _DepositSheetState extends ConsumerState<_DepositSheet> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
+                  Text(_error!,
+                      style: TextStyle(
+                          color: isDark
+                              ? AppColors.error
+                              : AppColors.errorText,
+                          fontSize: 13)),
                 ],
                 const SizedBox(height: AppSpacing.lg),
-                GradientButton(
-                  label: 'Request deposit',
-                  loading: _loading,
-                  onPressed: _submit,
+                SlideToConfirm(
+                  label: 'Slide to request deposit',
+                  enabled: !_loading,
+                  onConfirmed: _submit,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   'Deposits are confirmed by the SACCOS cashier before they are posted to your account.',
                   style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                      color: context.textSecondaryColor),
                 ),
               ],
             ],
           );
         },
+        ),
       ),
     );
   }

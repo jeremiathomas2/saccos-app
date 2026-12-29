@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
+import '../api/providers.dart';
 import '../utils/format.dart';
 import 'common.dart';
 
 /// Professional transaction list row with direction arrow and status chip.
-class TransactionRow extends StatelessWidget {
+class TransactionRow extends ConsumerWidget {
   const TransactionRow({
     super.key,
     required this.title,
@@ -26,8 +28,9 @@ class TransactionRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hidden = ref.watch(balanceVisibilityProvider);
 
     return InkWell(
       onTap: onTap,
@@ -40,13 +43,15 @@ class TransactionRow extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: (isCredit ? AppColors.success : AppColors.danger)
+                color: (isCredit ? AppColors.success : AppColors.error)
                     .withValues(alpha: isDark ? 0.2 : 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 isCredit ? Icons.south_east_rounded : Icons.north_east_rounded,
-                color: isCredit ? AppColors.success : AppColors.danger,
+                color: isCredit
+                    ? (isDark ? AppColors.success : AppColors.successText)
+                    : (isDark ? AppColors.error : AppColors.errorText),
                 size: 20,
               ),
             ),
@@ -81,12 +86,14 @@ class TransactionRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '${isCredit ? '+' : '−'}${formatMoney(amount).replaceFirst('TZS ', '')}',
+                  hidden
+                      ? '••••'
+                      : '${isCredit ? '+' : '−'}${formatMoney(amount).replaceFirst('TZS ', '')}',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: isCredit
-                        ? AppColors.success
+                        ? (isDark ? AppColors.success : AppColors.successText)
                         : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
                   ),
                 ),
@@ -209,7 +216,7 @@ class SkeletonBox extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.brandSurface,
+        color: isDark ? AppColors.darkSurface : AppColors.tile,
         borderRadius: BorderRadius.circular(radius),
       ),
     );

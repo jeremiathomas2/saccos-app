@@ -7,6 +7,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/lists.dart';
+import '../../core/widgets/sheets.dart';
 import '../../models/loan.dart';
 
 class MemberLoanDetailScreen extends ConsumerWidget {
@@ -163,7 +164,7 @@ class _LoanDetail extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xxl),
           const SectionHeader(title: 'Repayment schedule'),
           const SizedBox(height: AppSpacing.sm),
-          ...loan.schedule.map((s) => _scheduleTile(s, isDark)),
+          ...loan.schedule.map((s) => _scheduleTile(context, s, isDark)),
         ],
 
         // History
@@ -214,18 +215,14 @@ class _LoanDetail extends ConsumerWidget {
     );
   }
 
-  Widget _scheduleTile(LoanScheduleItem s, bool isDark) {
+  Widget _scheduleTile(BuildContext context, LoanScheduleItem s, bool isDark) {
     final paid = s.status == 'paid';
     final overdue = s.status == 'overdue' ||
         (!paid && DateTime.tryParse(s.dueDate)?.isBefore(DateTime.now()) == true);
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
-      ),
+      decoration: context.cardDecoration(radius: AppRadii.cardSmall),
       child: Row(
         children: [
           Icon(
@@ -278,10 +275,9 @@ class _LoanDetail extends ConsumerWidget {
   }
 
   void _showRepaySheet(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _RepaySheet(loan: loan),
+    showAppSheet(
+      context,
+      child: _RepaySheet(loan: loan),
     );
   }
 
@@ -340,14 +336,15 @@ class _RepaySheetState extends ConsumerState<_RepaySheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: AppSpacing.xl,
-        right: AppSpacing.xl,
-        top: AppSpacing.lg,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
-      ),
-      child: Column(
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: AppSpacing.xl,
+          right: AppSpacing.xl,
+          top: AppSpacing.lg,
+          bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -379,7 +376,7 @@ class _RepaySheetState extends ConsumerState<_RepaySheet> {
           ),
           const SizedBox(height: AppSpacing.md),
           if (_done) ...[
-            const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 56),
+            const Center(child: SuccessBadge()),
             const SizedBox(height: AppSpacing.md),
             const Text(
               'Your repayment was submitted and will be confirmed by the cashier. The loan balance updates after confirmation.',
@@ -404,16 +401,20 @@ class _RepaySheetState extends ConsumerState<_RepaySheet> {
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.md),
-              Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
+              Text(_error!,
+                  style: TextStyle(
+                      color: isDark ? AppColors.error : AppColors.errorText,
+                      fontSize: 13)),
             ],
             const SizedBox(height: AppSpacing.xl),
-            GradientButton(
-              label: 'Submit repayment',
-              loading: _loading,
-              onPressed: _submit,
+            SlideToConfirm(
+              label: 'Slide to submit repayment',
+              enabled: !_loading,
+              onConfirmed: _submit,
             ),
           ],
         ],
+        ),
       ),
     );
   }

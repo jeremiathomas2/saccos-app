@@ -58,12 +58,7 @@ class StaffLoanQueueTab extends ConsumerWidget {
                   child: Container(
                     margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                     padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkCard : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                          color: isDark ? AppColors.darkBorder : AppColors.border),
-                    ),
+                    decoration: context.cardDecoration(radius: AppRadii.cardSmall),
                     child: Row(
                       children: [
                         Expanded(

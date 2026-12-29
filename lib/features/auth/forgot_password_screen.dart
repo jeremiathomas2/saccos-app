@@ -42,6 +42,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final institution = config?['institution'] as Map<String, dynamic>?;
 
     return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBg : Colors.white,
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -82,8 +83,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : AppColors.brandSurface,
-                borderRadius: BorderRadius.circular(14),
+                color: isDark ? AppColors.darkSurface : AppColors.tile,
+                borderRadius: BorderRadius.circular(AppRadii.chip),
               ),
               child: Row(
                 children: [
@@ -194,8 +195,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            color: selected
+                ? (isDark ? AppColors.darkCard : Colors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
             boxShadow: selected
                 ? [
                     BoxShadow(

@@ -8,6 +8,7 @@ import '../../core/auth/session.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/buttons.dart';
 import '../../core/widgets/lists.dart';
+import '../../core/widgets/sheets.dart';
 import '../shell/glass_nav_bar.dart';
 import '../../core/widgets/editable_avatar.dart';
 
@@ -51,7 +52,7 @@ class ProfileScreen extends ConsumerWidget {
                 photoUrl: p['photo_url'] as String?,
                 onPhotoUploaded: () => ref.invalidate(memberProfileProvider)),
             const SizedBox(height: AppSpacing.xl),
-            _section('Personal', isDark, [
+            _section(context, 'Personal', isDark, [
               _row(context, Icons.person_outline, 'Full name', p['name']),
               _row(context, Icons.phone_outlined, 'Phone', p['phone']),
               _row(context, Icons.email_outlined, 'Email', p['email']),
@@ -61,7 +62,7 @@ class ProfileScreen extends ConsumerWidget {
               _row(context, Icons.badge_outlined, 'Category', p['member_category']),
             ]),
             const SizedBox(height: AppSpacing.lg),
-            _section('Services', isDark, [
+            _section(context, 'Services', isDark, [
               ListTile(
                 leading: Icon(Icons.description_outlined,
                     color: isDark ? AppColors.brandLight : AppColors.brand),
@@ -88,7 +89,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ]),
             const SizedBox(height: AppSpacing.lg),
-            _section('Security', isDark, [
+            _section(context, 'Security', isDark, [
               ListTile(
                 leading: Icon(Icons.lock_reset_rounded,
                     color: isDark ? AppColors.brandLight : AppColors.brand),
@@ -99,10 +100,11 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ]),
             const SizedBox(height: AppSpacing.lg),
-            _section('Session', isDark, [
+            _section(context, 'Session', isDark, [
               ListTile(
-                leading: const Icon(Icons.logout_rounded, color: AppColors.danger),
-                title: const Text('Sign out', style: TextStyle(color: AppColors.danger)),
+                leading: Icon(Icons.logout_rounded, color: context.errorColor),
+                title: Text('Sign out',
+                    style: TextStyle(color: context.errorColor)),
                 onTap: () => _confirmLogout(context, ref),
               ),
             ]),
@@ -173,7 +175,7 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _section(String title, bool isDark, List<Widget> children) {
+  Widget _section(BuildContext context, String title, bool isDark, List<Widget> children) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -190,11 +192,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
         Container(
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkCard : Colors.white,
-            borderRadius: BorderRadius.circular(AppRadii.card),
-            border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.border),
-          ),
+          decoration: context.cardDecoration(),
           child: Column(children: children),
         ),
       ],
@@ -242,7 +240,7 @@ class ProfileScreen extends ConsumerWidget {
               Navigator.of(ctx).pop();
               ref.read(sessionProvider.notifier).logout();
             },
-            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
             child: const Text('Sign out'),
           ),
         ],
@@ -251,10 +249,9 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   void _changePin(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const _ChangePinSheet(),
+    showAppSheet(
+      context,
+      child: const _ChangePinSheet(),
     );
   }
 }
@@ -308,14 +305,15 @@ class _ChangePinSheetState extends ConsumerState<_ChangePinSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: EdgeInsets.only(
-        left: AppSpacing.xl,
-        right: AppSpacing.xl,
-        top: AppSpacing.lg,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
-      ),
-      child: Column(
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: AppSpacing.xl,
+          right: AppSpacing.xl,
+          top: AppSpacing.lg,
+          bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xl,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -340,7 +338,7 @@ class _ChangePinSheetState extends ConsumerState<_ChangePinSheet> {
           ),
           const SizedBox(height: AppSpacing.md),
           if (_done) ...[
-            const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 48),
+            const Center(child: SuccessBadge(size: 64)),
             const SizedBox(height: AppSpacing.md),
             const Text('Your mobile PIN was updated successfully.'),
             const SizedBox(height: AppSpacing.xl),
@@ -371,7 +369,10 @@ class _ChangePinSheetState extends ConsumerState<_ChangePinSheet> {
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.md),
-              Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
+              Text(_error!,
+                  style: TextStyle(
+                      color: isDark ? AppColors.error : AppColors.errorText,
+                      fontSize: 13)),
             ],
             const SizedBox(height: AppSpacing.xl),
             GradientButton(
@@ -381,6 +382,7 @@ class _ChangePinSheetState extends ConsumerState<_ChangePinSheet> {
             ),
           ],
         ],
+        ),
       ),
     );
   }
